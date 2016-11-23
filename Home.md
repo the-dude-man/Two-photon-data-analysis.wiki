@@ -100,9 +100,9 @@ fieldnames(sOneSession)
 
 
 
+
 Post-analysis – playback experiment 
------------------------------------
- 
+----------------------------------- 
 Add a field StimParams to sOneSession with the parameters for each stimulus (for example inter-pulse-interval of frequency) - 
 Im2P_parseParametersFromFileName.m
  

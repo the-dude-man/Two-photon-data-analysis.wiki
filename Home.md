@@ -113,9 +113,9 @@ Im2P_FiguresPlayback.m - create summary analysis figures for the playback experi
 Pre-analysis pipeline: VR2P
 ---------------------------
 This part is not full yes, but that’s the idea:
-On the stimulus computer, build a mask per session 
-Run the relevant files (as defined in the excel table) though FicTrac for analysis in a batch (so will run all the movies from this date.)
-Visualize the tracking and check for skips. Once OK, move all the files from both computers to Bucket, and the rest is the same as for the NB2P
+On the stimulus computer, build a mask per session. 
+Run the relevant files (as defined in the excel table) though FicTrac for analysis in a batch (so will run all the movies from this date).
+Visualize the tracking and check for skips. Once OK, move all the files from both computers to Bucket, and the rest is the same as for the NB2P.
 
 
 

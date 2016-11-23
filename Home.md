@@ -98,11 +98,8 @@ fieldnames(sOneSession)
     'GreenSignal‘ – DF/F in the green channel (GCaMP) for each one of the TiffROIs
     'RedSignal‘ - DF/F in the red channel (currently TdTom, but could also be red Ca indicator) for each one of the TiffROIs if a red channel exist
 
-
-
-
-Post-analysis – playback experiment 
------------------------------------ 
+Post-analysis – playback experiment
+-----------------------------------
 Add a field StimParams to sOneSession with the parameters for each stimulus (for example inter-pulse-interval of frequency) - 
 Im2P_parseParametersFromFileName.m
  
@@ -110,6 +107,16 @@ IntensityIm2P_Analysis_Playback_StimGroups.m - using the parameters defined in S
 Im2P_AnalyzePlayback.m - creates the folder res (results) under the master folder. Than creates one structure per group of stimuli with the relevant stim parameter and the calcium response.
  
 Im2P_FiguresPlayback.m - create summary analysis figures for the playback experiment 
+
+
+
+Pre-analysis pipeline: VR2P
+---------------------------
+This part is not full yes, but that’s the idea:
+On the stimulus computer, build a mask per session 
+Run the relevant files (as defined in the excel table) though FicTrac for analysis in a batch (so will run all the movies from this date.)
+Visualize the tracking and check for skips. Once OK, move all the files from both computers to Bucket, and the rest is the same as for the NB2P
+
 
 
 

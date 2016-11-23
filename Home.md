@@ -1,0 +1,121 @@
+Welcome to the Two-photon-data-analysis wiki!
+
+General comments
+----------------
+
+This documents describes the analysis pipeline of the data coming from the two photon microscopes in the Murthy lab
+Some steps are specific to the VR2P setup, but most of the pipeline is unified, simply skipping irrelevant steps.
+There are three main steps in the analysis:
+Organizing and preparing the data (parts of it are setup specific)
+Pre-analysis: Build a single structure per session (one pipeline for both setups)
+Post-analysis: From a single structure per session to any analysis (experiment specific)
+
+Input data for Pre-analysis
+---------------------------
+
+In both the VR2P and NB2P systems, there are two machines:
+Imaging computer – stores the Tiff files, one per session. Control software: scanImage (different versions in different machines)
+Stimulus computer – controls the inputs and outputs via NI-DAQ. Control software prvGreyPlayback (written by Jan Clemens)
+The raw data at the end of the experiment includes the manually inserted data in an excel file (there is one such file per experiment, for example Z:\Dudi\Imaging\2Photon\Diego_setup\DSX_2P_Playback\DSX_2P_Playback.xlsx), and the following files
+[**missing**]
+
+Organize and prepare the data (some parts are for both setups, others are VR2P only) 
+Before Pre-Analysis: put the files in folders, create a data structure per session and manually define ROIs.For NB2P – move all the files from both the imaging and stimulus computers to a single name in Bucket at the end of the day.
+For VR2P [assuming open-loop at this point] – On the stimulus computer, make a MASK for each session, and then track all the relevant videos using FicTrac to get .dat files. Then rename the .dat files and move all to bucket (this part is described in more details later)
+Run locally the following three steps (same for NB2P and VR2P):
+Create one folder per relevant session, and move non relevant files to a separate folder called “probablyJunk”
+Im2P_BatchCreateFolder.m is running over the master folder (one full experiment), and for each folder (single session), runs the function Im2P_CreateFolders_OnePerSession.m Im2P_Redo_CreateFolders_OnePerSession.m  - reverse the function Im2P_CreateFolders_OnePerSession.m – removes the one subfolder per session and have all the files from one date in a single folder
+ 
+Create sample Tiff image (for both setups) and sample AVI image (only for VR2P) -
+Im2P_SampleTIFFandAVI_forROI.m is adding two fields to sOneSession: TiffFrame (single imaging frame for the whole session, used later by the user to define ROIs in the imaging data) and AVIFrame (single avi frame from the video - one for the whole session, used later by the user to define ROI between the fly eyes to laser ON/OFF detection, used for synchronization).
+Need to write a function that is doing it in a batch
+Define ROI in the imaging data and (in the VR2P only) also in the tracking-video - 
+Im2P_BatchfindROIs.m  - is running over the master folder (one full experiment), and for each folder (single session), runs the function Im2P_findROIs.m who prompts the user to define ROIs (a polygon, name and side of ROI). 
+
+Up to this point: sOneSession was created for each session in the experiment, ROIs (Tiff and AVI if exist) where detected and the ball was tracked (in the VR2P).	Each session was moved to a single separate folder, so now all the info for one session including the structure sOneSession are in one folder. 
+
+
+
+Pre-Analysis (this part is the same for all two-photon experiments)
+-------------------------------------------------------------------
+Comments:
+When there are new sessions, can run the whole pipeline again without overriding sessions that are already pre-analyzed by setting IsOverride=0.
+Currently missing: get the relevant tracking info from the FicTrac output file .dat and add to sOneSession. Also – run the pre-analysis on Spock.
+
+The function Im2P_Batch_OneSession_PreAnalysis.m is running over each folder (session) under the master folder (experiment, e.g., playback) and for each folder calling the function Im2P_OneSession_PreAnalysis.m  who is running the pre-analysis pipeline for a single session.
+Im2P_OneSession_PreAnalysis.m can be called directly if one wants to run only one folder (session) through the pipeline.
+ 
+The function Im2P_OneSession_PreAnalysis.m is running in a pipeline the following functions, adding relevant fields to the structure sOneSession :
+ 
+Im2P_find_LaserONOFF_inAVI.m;  %Find laser on/off frame in the movie of fly on ball [relevant only for VR2P, otherwise will skip]
+
+Im2P_sync_samplesTifs.m; %Sample number for each TiffFrame
+ 
+Im2P_Check_timestamps.m; %Check timestamps and look for jumps in the .avi files [relevant only for VR2P, otherwise will skip]
+ 
+Im2P_sync_samplesAvi.m; %sample number for each AviFrame [relevant only for VR2P, otherwise will skip]
+ 
+Im2P_AddStimData.m; %Adds the info regarding stimuli
+ 
+Im2P_DFF.m %Finds DF/F in each ROI
+
+
+* Still missing: move the .dat tracking data from FicTrac to sOneSession 
+
+At this point the structure sOneSession has all the information needed for analyzing the data. Next steps (‘post-analysis’) are experiment specific.
+ 
+Im2P_ROIs_OneDate.m  - ROIs can be added to the structure sOneSession later for one date using, and than need to run In2P_DFF.m again.Im2P_VisualizeSession.m - visualize a single session (all responses color coded, and then can see trial by trial)
+
+
+
+
+Output data for Pre-analysis
+----------------------------
+In a given day, a given setup there can be multiple sessions. Typically, but not always, there is one (long..) session per fly.
+At the end of the pre-analysis step, there is one structure that includes all the relevant info about this session. In the NB2P it currently includes:
+ 
+fieldnames(sOneSession)
+
+    'Folder‘ – Full path to the folder with all the session data (one folder per session, with no subfolders in it)
+    'Info_from_Excell‘ – data that was inserted by the user in the excel table during the session (e.g., fly are, genotype)
+    'ImMeta‘ – meta data from the Multi-page Tiff file
+    'TiffFrame‘ – a single Tif frame, used for manual ROI/s segmentation by the user (that will be used for analyzing calcium imaging response) 
+    'ROIname‘ – ROI name chosen by the user when creating the ROI (one name per ROI)
+    'ROISide‘ - ROI hemisphere as entered by the user when creating the ROI (one value per ROI)
+    'TiffROI‘ – zeros and ones – defining the ROI (one matrix per ROI; size of matrix X_Pixels * Y_Pixels, e.g., 256 * 256)
+    'AVIFrame‘ - a single avi frame, used for manual ROI segmentation by the user (used to detect laser ON/OFF in the movie). VR2P only, otherwise empty.
+    'AVIROI‘ - zeros and ones – defining the AVIROI 
+    'NumberOfTifs‘ – No. of individual tiff files in the multi-page tiff (if two channels, number of tiffs = pages/2). Ignores corrupted (not finished) acquisitions
+    'LaserOnSample‘ – The sample of two photon laser on
+    'LaserOffSample‘ – The sample of two 
+    'SamplesStart_ImFrames‘ – 3 columns: sample number at the beginning of each tiff image, multi-page tiff number, number of image file in the multi-tiff file
+    'SamplesTiffs_fields‘ – Titles of columns in ‘SamplesStart_ImFrames’
+    'StartStim‘ – The frame of StimOn in for each stimuli (note: one Tiff multi-page file per stimulus!)
+    'stimAll‘ – The list of stimuli used in the session (each entry is the actual stimulus at 10,000Hz)
+    'stimOrder‘ – The order of the stimuli as presented in the experiment (just numbers between 1: size(sOneSession.stimAll,2))
+    'LOGfile‘ – Table class where row j is stim number j presented in the session (e.g., 'pulseTrain_36IPI_100Hz‘ as parsed by the prvPlayback function)
+    'StimParams‘ – list of parameters for each stim. Parsed from the LOGfile using Im2P_parseParametersFromFileName.m
+    'GreenSignal‘ – DF/F in the green channel (GCaMP) for each one of the TiffROIs
+    'RedSignal‘ - DF/F in the red channel (currently TdTom, but could also be red Ca indicator) for each one of the TiffROIs if a red channel exist
+
+
+
+Post-analysis – playback experiment 
+-----------------------------------
+ 
+Add a field StimParams to sOneSession with the parameters for each stimulus (for example inter-pulse-interval of frequency) - 
+Im2P_parseParametersFromFileName.m
+ 
+IntensityIm2P_Analysis_Playback_StimGroups.m - using the parameters defined in StimParams, to divide the trials into grops based on the stimuli for further analysis. For example: Pulse trains with different pulse parameters or Sine with different freq.
+Im2P_AnalyzePlayback.m - creates the folder res (results) under the master folder. Than creates one structure per group of stimuli with the relevant stim parameter and the calcium response.
+ 
+Im2P_FiguresPlayback.m - create summary analysis figures for the playback experiment 
+
+
+
+
+
+
+
+
+

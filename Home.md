@@ -118,6 +118,45 @@ Run the relevant files (as defined in the excel table) though FicTrac for analys
 Visualize the tracking and check for skips. Once OK, move all the files from both computers to Bucket, and the rest is the same as for the NB2P.
 
 
+Running Im2P_OneSession_PreAnalysis(Folder, IsOverride, IsOverrideDFF) on Spock cluster
+---------------------------------------------------------------------------------------
+
+login to spock
+
+if not in home directory:
+
+cd ~
+
+(will change directory to: /usr/people/ddeutsch)
+
+./submitImageFolderJobs.sh /jukebox/murthy/Dudi/Imaging/2Photon/Diego_setup/DSX_2P_Playback 0 0
+
+
+Explaination:
+
+./submitImageFolderJobs.sh - the function that goes over lines in the list, and makes an array of jobs to run in Matlab
+In MATLAB, thae function that is running is sOneSession = Im2P_OneSession_PreAnalysis(Folder, IsOverride, IsOverrideDFF)
+
+Argument 1 - 
+/jukebox/murthy/Dudi/Imaging/2Photon/Diego_setup/DSX_2P_Playback
+
+In this folder there are:
+(1) subfolders with imaging data
+(2) A file named FoldersToProcess.txt that has a list of folders to send to Im2P_OneSession_PreAnalysis(Folder, IsOverride, IsOverrideDFF)
+** Each worker in the cluster gets one folder from the list, therefore running Im2P_OneSession_PreAnalysis on a single folder
+
+Arguments 2,3 - 
+
+IsOverride = 0
+IsOverrideDFF = 0
+
+
+
+The output flies will be saved in this example in /jukebox/murthy/Dudi/Imaging/2Photon/Diego_setup/DSX_2P_Playback
+
+
+
+
 
 
 

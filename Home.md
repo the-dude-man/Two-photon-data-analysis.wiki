@@ -150,11 +150,13 @@ Arguments 2,3 -
 IsOverride = 0
 IsOverrideDFF = 0
 
-
-
 The output flies will be saved in this example in /jukebox/murthy/Dudi/Imaging/2Photon/Diego_setup/DSX_2P_Playback
 
-
+[
+to run MATLAB interactively for debugging proposes: 
+module load matlab/R2016b
+matlab
+]
 
 
 

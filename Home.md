@@ -100,6 +100,10 @@ fieldnames(sOneSession)
 
 Post-analysis – playback experiment
 -----------------------------------
+First run locally in Matlab the function Im2P_FindFoldersToTrack that will create a list of folders to run 
+the pipe line through on Spock. Please make sure that ROIs are marked before creating the list.
+
+
 Add a field StimParams to sOneSession with the parameters for each stimulus (for example inter-pulse-interval of frequency) - 
 Im2P_parseParametersFromFileName.m
  
@@ -134,8 +138,8 @@ cd ~
 
 Explaination:
 
-./submitImageFolderJobs.sh - the function that goes over lines in the list, and makes an array of jobs to run in Matlab
-In MATLAB, thae function that is running is sOneSession = Im2P_OneSession_PreAnalysis(Folder, IsOverride, IsOverrideDFF)
+./submitImageFolderJobs.sh - the function that goes over lines in the list, and makes an array of jobs to run in Matlab.
+The function that is running in Matlab is sOneSession = Im2P_OneSession_PreAnalysis(Folder, IsOverride, IsOverrideDFF)
 
 Argument 1 - 
 /jukebox/murthy/Dudi/Imaging/2Photon/Diego_setup/DSX_2P_Playback

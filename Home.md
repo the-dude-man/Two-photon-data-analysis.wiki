@@ -4,35 +4,36 @@ General comments
 ----------------
 
 This documents describes the analysis pipeline of the data coming from the two photon microscopes in the Murthy lab
-Some steps are specific to the VR2P setup, but most of the pipeline is unified, simply skipping irrelevant steps.
+Some steps are specific to the VR2P (virtual reality two-photon) setup, but most of the pipeline is unified, simply skipping irrelevant steps when used on the 2P upstairs.
 There are three main steps in the analysis:
-Organizing and preparing the data (parts of it are setup specific)
-Pre-analysis: Build a single structure per session (one pipeline for both setups)
-Post-analysis: From a single structure per session to any analysis (experiment specific)
+(1) Organizing folders: creating one sub-folder and one structure per session
+(2) Manually drawing ROIs (in the case of the VR2P - also ROI in fly head to detect laser-on)
+(3) Finding which folders for a single experiment still don't have DF/F calculating - creating a list.
+(4) Using the list of folders missing DF/F - sent to Spock: on worker per session - so number of sessions from the list
+can run in paeallel.
+(5) 1-4 is the same for all experiment. From this point (e.g., create tuning curves and other analysis) - write Im2P_Analysis_XXX for each experiment separately - not a part of the general pipeline.
 
 Input data for Pre-analysis
 ---------------------------
 
-In both the VR2P and NB2P systems, there are two machines:
+There are two machines in the experimental setup:
 Imaging computer – stores the Tiff files, one per session. Control software: scanImage (different versions in different machines)
 Stimulus computer – controls the inputs and outputs via NI-DAQ. Control software prvGreyPlayback (written by Jan Clemens)
-The raw data at the end of the experiment includes the manually inserted data in an excel file (there is one such file per experiment, for example Z:\Dudi\Imaging\2Photon\Diego_setup\DSX_2P_Playback\DSX_2P_Playback.xlsx), and the following files
-[**missing**]
+The raw data at the end of the experiment includes the manually inserted data in an excel file (there is one such file per experiment, for example Z:\Dudi\Imaging\2Photon\Diego_setup\DSX_2P_Playback\DSX_2P_Playback.xlsx), and the following files: tif files created by the imaging computer and XXXbin.mat/XXXvDat.mat/XXXlog.txt files created by the stimulus computer - one set of 3 files per session. More files (.avi and MASK.png) in the VR2P setup;
 
-Organize and prepare the data (some parts are for both setups, others are VR2P only) 
-Before Pre-Analysis: put the files in folders, create a data structure per session and manually define ROIs.For NB2P – move all the files from both the imaging and stimulus computers to a single name in Bucket at the end of the day.
+Organize and prepare the data (some parts are for both setups, others are VR2P only):
+Move all the files from both the imaging and stimulus computers to a single folder in Bucket at the end of each day.
 For VR2P [assuming open-loop at this point] – On the stimulus computer, make a MASK for each session, and then track all the relevant videos using FicTrac to get .dat files. Then rename the .dat files and move all to bucket (this part is described in more details later)
-Run locally the following three steps (same for NB2P and VR2P):
+Run locally the following three steps (same for both setups):
 Create one folder per relevant session, and move non relevant files to a separate folder called “probablyJunk”
-Im2P_BatchCreateFolder.m is running over the master folder (one full experiment), and for each folder (single session), runs the function Im2P_CreateFolders_OnePerSession.m Im2P_Redo_CreateFolders_OnePerSession.m  - reverse the function Im2P_CreateFolders_OnePerSession.m – removes the one subfolder per session and have all the files from one date in a single folder
- 
+Im2P_BatchCreateFolder.m is running over the master folder (one full experiment), and for each folder (single session), runs the function Im2P_CreateFolders_OnePerSession.m Im2P_Redo_CreateFolders_OnePerSession.m  - reverse the function Im2P_CreateFolders_OnePerSession.m – removes the one subfolder per session and have all the files from one date in a single folder.
+
 Create sample Tiff image (for both setups) and sample AVI image (only for VR2P) -
 Im2P_SampleTIFFandAVI_forROI.m is adding two fields to sOneSession: TiffFrame (single imaging frame for the whole session, used later by the user to define ROIs in the imaging data) and AVIFrame (single avi frame from the video - one for the whole session, used later by the user to define ROI between the fly eyes to laser ON/OFF detection, used for synchronization).
-Need to write a function that is doing it in a batch
 Define ROI in the imaging data and (in the VR2P only) also in the tracking-video - 
 Im2P_BatchfindROIs.m  - is running over the master folder (one full experiment), and for each folder (single session), runs the function Im2P_findROIs.m who prompts the user to define ROIs (a polygon, name and side of ROI). 
 
-Up to this point: sOneSession was created for each session in the experiment, ROIs (Tiff and AVI if exist) where detected and the ball was tracked (in the VR2P).	Each session was moved to a single separate folder, so now all the info for one session including the structure sOneSession are in one folder. 
+Up to this point: sOneSession was created for each session in the experiment, ROIs (Tiff and AVI if exist) are defined manually and the ball is tracked (in the VR2P).	Each session was moved to a single separate folder, so now all the info for one session including the structure sOneSession are in one folder. 
 
 
 
@@ -98,8 +99,8 @@ fieldnames(sOneSession)
     'GreenSignal‘ – DF/F in the green channel (GCaMP) for each one of the TiffROIs
     'RedSignal‘ - DF/F in the red channel (currently TdTom, but could also be red Ca indicator) for each one of the TiffROIs if a red channel exist
 
-Post-analysis – playback experiment
------------------------------------
+Find DF/F for each ROI - run on cluster (Spock)
+-------------------------------------------------
 First run locally in Matlab the function Im2P_FindFoldersToTrack that will create a list of folders to run 
 the pipe line through on Spock. Please make sure that ROIs are marked before creating the list.
 

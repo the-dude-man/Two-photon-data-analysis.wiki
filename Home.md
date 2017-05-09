@@ -105,24 +105,6 @@ First run locally in Matlab the function Im2P_FindFoldersToTrack that will creat
 the pipe line through on Spock. Please make sure that ROIs are marked before creating the list.
 
 
-Add a field StimParams to sOneSession with the parameters for each stimulus (for example inter-pulse-interval of frequency) - 
-Im2P_parseParametersFromFileName.m
- 
-IntensityIm2P_Analysis_Playback_StimGroups.m - using the parameters defined in StimParams, to divide the trials into grops based on the stimuli for further analysis. For example: Pulse trains with different pulse parameters or Sine with different freq.
-Im2P_AnalyzePlayback.m - creates the folder res (results) under the master folder. Than creates one structure per group of stimuli with the relevant stim parameter and the calcium response.
- 
-Im2P_FiguresPlayback.m - create summary analysis figures for the playback experiment 
-
-
-
-Pre-analysis pipeline: VR2P
----------------------------
-This part is not full yes, but that’s the idea:
-On the stimulus computer, build a mask per session. 
-Run the relevant files (as defined in the excel table) though FicTrac for analysis in a batch (so will run all the movies from this date).
-Visualize the tracking and check for skips. Once OK, move all the files from both computers to Bucket, and the rest is the same as for the NB2P.
-
-
 Running Im2P_OneSession_PreAnalysis(Folder, IsOverride, IsOverrideDFF) on Spock cluster
 ---------------------------------------------------------------------------------------
 
@@ -165,8 +147,23 @@ matlab
 
 
 
+Analysis - specific for the playback experiment
+-----------------------------------------------
+Add a field StimParams to sOneSession with the parameters for each stimulus (for example inter-pulse-interval of frequency) - 
+Im2P_parseParametersFromFileName.m
+ 
+IntensityIm2P_Analysis_Playback_StimGroups.m - using the parameters defined in StimParams, to divide the trials into grops based on the stimuli for further analysis. For example: Pulse trains with different pulse parameters or Sine with different freq.
+Im2P_AnalyzePlayback.m - creates the folder res (results) under the master folder. Than creates one structure per group of stimuli with the relevant stim parameter and the calcium response.
+ 
+Im2P_FiguresPlayback.m - create summary analysis figures for the playback experiment 
 
 
+Pre-analysis pipeline: VR2P
+---------------------------
+This part is not full yes, but that’s the idea:
+On the stimulus computer, build a mask per session. 
+Run the relevant files (as defined in the excel table) though FicTrac for analysis in a batch (so will run all the movies from this date).
+Visualize the tracking and check for skips. Once OK, move all the files from both computers to Bucket, and the rest is the same as for the NB2P.
 
 
 
